@@ -1074,7 +1074,7 @@
         <div class="smart-filter-developer mt-2 mb-1">
           <div class="developer-pill" role="contentinfo" aria-label="Dashboard developer information">
             <div class="developer-name">Develop by: Sanju Kumar Mallik</div>
-            <div class="developer-version">© 2026 | Version: 3.25</div>
+            <div class="developer-version">© 2026 | Version: 3.25.1</div>
           </div>
         </div>
       </div>
@@ -2816,6 +2816,43 @@
       }
     }
 
+    // Close the project-view progress modal only after Bootstrap has completed
+    // its hide transition. The timeout/retry protects against a missed transition
+    // event leaving the static-backdrop modal visible at 100%.
+    async function closeProjectViewProgressModal(progressModal, progressModalEl) {
+      if (!progressModalEl || !progressModalEl.classList.contains('show')) return;
+
+      const waitForHidden = () => new Promise(resolve => {
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          progressModalEl.removeEventListener('hidden.bs.modal', finish);
+          resolve();
+        };
+        progressModalEl.addEventListener('hidden.bs.modal', finish, { once: true });
+        window.setTimeout(finish, 1200);
+      });
+
+      let hidden = waitForHidden();
+      progressModal.hide();
+      await hidden;
+
+      // Retry once if Bootstrap ignored the first hide while completing a transition.
+      if (progressModalEl.classList.contains('show')) {
+        hidden = waitForHidden();
+        progressModal.hide();
+        await hidden;
+      }
+
+      // Do not disturb another Bootstrap modal if one is open.
+      if (!document.querySelector('.modal.show')) {
+        document.body.classList.remove('modal-open');
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+        document.body.style.removeProperty('padding-right');
+      }
+    }
+
     async function toggleProjectViewMode() {
       if (projectViewSwitchInProgress || isDataLoading) return;
 
@@ -2823,7 +2860,6 @@
       const $btn = $('#btnToggleNonFunder');
       const $text = $('#nonFunderBtnText');
       const targetShowAll = !showingAllProjects;
-      const targetLabel = targetShowAll ? 'Show All Projects' : 'Show Listed Projects';
 
       const progressModalEl = document.getElementById('uploadProgressModal');
       const progressModal = bootstrap.Modal.getOrCreateInstance(progressModalEl);
@@ -2876,12 +2912,16 @@
         await delay(50);
 
         setUploadProgress(100, 'Completed. Dashboard is ready.', 'Updating Project View');
-        progressModal.hide();
+        // Briefly show completion, then wait for the Bootstrap fade-out to finish.
+        await delay(300);
+        await closeProjectViewProgressModal(progressModal, progressModalEl);
       } catch (err) {
         console.error('Project view switch failed:', err);
-        progressModal.hide();
+        await closeProjectViewProgressModal(progressModal, progressModalEl);
         alert(`Unable to update project view: ${err.message || err}`);
       } finally {
+        // Final safety net: never leave the progress modal open after this operation.
+        await closeProjectViewProgressModal(progressModal, progressModalEl);
         projectViewSwitchInProgress = false;
         $btn.removeClass('is-busy').removeAttr('aria-busy');
       }
