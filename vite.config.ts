@@ -4,8 +4,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(({ command }) => {
-  const base = command === 'serve' ? '/' : process.env.VITE_BASE_PATH || '/Budget-Dashboard/';
+export default defineConfig(({ command, isPreview }) => {
+  const base =
+    command === 'serve' && !isPreview ? '/' : process.env.VITE_BASE_PATH || '/Budget-Dashboard/';
 
   return {
     base,
