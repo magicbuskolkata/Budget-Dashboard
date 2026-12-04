@@ -1,16 +1,36 @@
 {
-  "name": "budget-monitoring-dashboard",
-  "version": "1.0.0",
+  "name": "magic-bus-budget-management-system",
+  "version": "4.0.0",
   "private": true,
-  "description": "Budget Monitoring Dashboard - Magic Bus India Foundation",
-  "main": "server.js",
+  "type": "module",
+  "description": "Magic Bus Budget Management System - Magic Bus India Foundation",
+  "main": "server.ts",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "build": "node --check server.js",
-    "lint": "node --check server.js"
+    "dev": "tsx server.ts",
+    "start": "NODE_ENV=production tsx server.ts",
+    "build": "vite build",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@google/genai": "^3.7.0",
+    "@types/express": "^5.0.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.2",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.0",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "xlsx": "^0.18.5"
   }
 }
